@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cart — QuickBite</title>
+  <style>
+    body{margin:0;font-family:sans-serif;background:#fafafa}
+    header{background:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+    .brand{font-weight:700;color:#ff6b35}
+    .btn{background:#ff6b35;color:#fff;padding:8px 12px;border-radius:6px;border:0;cursor:pointer}
+    main{max-width:700px;margin:20px auto;padding:0 16px}
+    .item{background:#fff;margin-bottom:12px;padding:16px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.05);display:flex;justify-content:space-between;align-items:center}
+    .name{font-weight:600}
+    .qty{display:flex;gap:6px;align-items:center}
+    .qty button{padding:4px 8px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer}
+    .total{font-size:18px;font-weight:700;text-align:right;margin-top:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">QuickBite</div>
+    <button id="backBtn" class="btn">Back to Menu</button>
+  </header>
+
+  <main>
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <div id="total" class="total"></div>
+  </main>
+
+  <script>
+    const menuData = [
+      {id:1,name:"Margherita Pizza",price:299},
+      {id:2,name:"Paneer Butter Masala",price:229},
+      {id:3,name:"Chicken Biryani",price:349},
+      {id:4,name:"Veg Burger",price:179}
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("qb_cart")||"{}");
+    const cartEl = document.getElementById("cartItems");
+    const totalEl = document.getElementById("total");
+
+    function renderCart(){
+      cartEl.innerHTML="";
+      let sum=0;
+      Object.keys(cart).forEach(id=>{
+        const item = menuData.find(m=>m.id==id);
+        if(!item) return;
+        const qty = cart[id];
+        sum += item.price*qty;
+        const div=document.createElement("div");
+        div.className="item";
+        div.innerHTML = `
+          <div><div class="name">${item.name}</div><div>₹${item.price} each</div></div>
+          <div class="qty">
+            <button data-id="${id}" class="dec">-</button>
+            <div>${qty}</div>
+            <button data-id="${id}" class="inc">+</button>
+          </div>`;
+        cartEl.appendChild(div);
+      });
+      totalEl.textContent = "Total: ₹"+sum;
+
+      // attach qty handlers
+      document.querySelectorAll(".inc").forEach(b=>b.onclick=()=>{cart[b.dataset.id]++; save();});
+      document.querySelectorAll(".dec").forEach(b=>b.onclick=()=>{cart[b.dataset.id]--; if(cart[b.dataset.id]<=0) delete cart[b.dataset.id]; save();});
+    }
+
+    function save(){
+      localStorage.setItem("qb_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    renderCart();
+
+    document.getElementById("backBtn").onclick = ()=> window.location.href="menu.html";
+  </script>
+</body>
+</html>

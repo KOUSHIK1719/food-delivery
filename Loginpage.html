@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickBite — Login</title>
+  <style>
+    :root{
+      --accent:#ff6b35;
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,#f7fafc 0%,var(--bg) 100%);
+      color:#0f172a;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:920px;
+      display:grid;
+      grid-template-columns:1fr 420px;
+      gap:28px;
+      align-items:stretch;
+    }
+
+    /* left hero */
+    .hero{
+      background:linear-gradient(180deg,#fff,#fbfbfd);
+      border-radius:18px;
+      padding:36px;
+      box-shadow:0 12px 30px rgba(12,15,24,0.06);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:18px;
+    }
+    .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}
+    .logo .dot{width:44px;height:44px;border-radius:10px;background:var(--accent)}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+
+    /* right card (login) */
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      padding:22px;
+      box-shadow:0 8px 22px rgba(12,15,24,0.06);
+    }
+    .card h3{margin:0 0 8px 0}
+    .muted{color:var(--muted);font-size:13px}
+    .input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6e9ef;font-size:14px}
+    .field{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+    .btn{
+      background:var(--accent);
+      color:white;
+      padding:10px 12px;
+      border-radius:10px;
+      border:0;
+      font-weight:700;
+      cursor:pointer;
+      width:100%;
+    }
+    .secondary{background:transparent;border:1px solid #e6e9ef;color:#111827;padding:9px;border-radius:10px;cursor:pointer}
+    .row{display:flex;gap:8px}
+    .social{display:flex;gap:8px;margin-bottom:12px}
+    .social button{flex:1;padding:10px;border-radius:10px;border:1px solid #e6e9ef;background:white;cursor:pointer}
+    .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px}
+    .error{color:#b91c1c;font-size:13px;margin-top:6px}
+
+    @media (max-width:900px){
+      .wrap{grid-template-columns:1fr;max-width:640px}
+      .hero{order:2}
+      .card{order:1}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo"><div class="dot"></div>QuickBite</div>
+      <h1>Welcome back — great food awaits</h1>
+      <p class="lead">Sign in to browse restaurants, order delivery and track your order in real time. This is a demo login (no real auth).</p>
+      <p class="muted">Don't have an account? Use the signup link on the right or sign in as guest.</p>
+    </div>
+
+    <div class="card" aria-labelledby="loginTitle">
+      <h3 id="loginTitle">Sign in to QuickBite</h3>
+      <div class="muted" style="margin-bottom:12px">Use demo credentials or continue as guest</div>
+
+      <div class="social">
+        <button id="googleBtn" aria-label="Sign in with Google">Sign in with Google</button>
+        <button id="appleBtn" aria-label="Sign in with Apple">Sign in with Apple</button>
+      </div>
+
+      <div style="text-align:center;color:var(--muted);margin:10px 0;font-size:13px">— OR —</div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" placeholder="At least 6 characters" autocomplete="current-password" />
+      </div>
+
+      <div class="field" style="margin-top:0">
+        <label style="display:flex;align-items:center;gap:8px"><input id="remember" type="checkbox" /> Remember me</label>
+      </div>
+
+      <div id="error" class="error" style="display:none"></div>
+
+      <button id="loginBtn" class="btn">Sign in</button>
+
+      <div style="height:10px"></div>
+
+      <div class="row">
+        <button id="guestBtn" class="secondary">Continue as guest</button>
+        <button id="signupBtn" class="secondary">Create account</button>
+      </div>
+
+      <div class="foot">
+        <div class="muted">Demo — no real payments</div>
+        <a href="#" id="forgot" class="muted" style="text-decoration:none;color:var(--muted)">Forgot password?</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const q = s => document.querySelector(s);
+    const emailEl = q('#email');
+    const passEl = q('#password');
+    const errEl = q('#error');
+
+    function showError(msg){
+      errEl.style.display = msg ? 'block' : 'none';
+      errEl.textContent = msg || '';
+    }
+
+    function validEmail(e){
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+    }
+
+    function mockSignIn(email, pass){
+      // demo rule: accept if email valid and pass length >=6
+      if(!validEmail(email)) return {ok:false,msg:'Enter a valid email.'};
+      if(!pass || pass.length < 6) return {ok:false,msg:'Password must be at least 6 characters.'};
+      return {ok:true, user:{email, name: email.split('@')[0]}};
+    }
+
+    q('#loginBtn').addEventListener('click', ()=>{
+      showError('');
+      const email = emailEl.value.trim();
+      const pass = passEl.value;
+      const res = mockSignIn(email, pass);
+      if(!res.ok){ showError(res.msg); return; }
+      // store demo session
+      const remember = q('#remember').checked;
+      const session = {email:res.user.email, name:res.user.name, ts:Date.now()};
+      if(remember) localStorage.setItem('qb_user', JSON.stringify(session)); else sessionStorage.setItem('qb_user', JSON.stringify(session));
+      alert('Signed in (demo) — welcome, '+res.user.name+'!');
+      // redirect placeholder
+      window.location.href = window.location.pathname; // replace with real app route
+    });
+
+    q('#guestBtn').addEventListener('click', ()=>{
+      const session = {email:'guest', name:'Guest', ts:Date.now()};
+      sessionStorage.setItem('qb_user', JSON.stringify(session));
+      alert('Continuing as Guest');
+      window.location.href = window.location.pathname;
+    });
+
+    q('#signupBtn').addEventListener('click', ()=>{
+      alert('Demo signup — please enter details on a real implementation.');
+    });
+
+    q('#googleBtn').addEventListener('click', ()=> alert('Demo social login — integrate OAuth in production.'));
+    q('#appleBtn').addEventListener('click', ()=> alert('Demo social login — integrate Sign in with Apple in production.'));
+    q('#forgot').addEventListener('click', (e)=>{ e.preventDefault(); alert('Demo: password reset flow not implemented.'); });
+
+    // small convenience: prefill demo credentials for quick testing
+    if(!localStorage.getItem('qb_user') && !sessionStorage.getItem('qb_user')){
+      emailEl.value = 'demo@example.com';
+      passEl.value = 'password';
+    }
+  </script>
+</body>
+</html>

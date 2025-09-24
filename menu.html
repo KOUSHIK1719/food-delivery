@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickBite — Menu</title>
+  <style>
+    body{margin:0;font-family:sans-serif;background:#fafafa}
+    header{background:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+    .brand{font-weight:700;color:#ff6b35}
+    .btn{background:#ff6b35;color:#fff;padding:8px 12px;border-radius:6px;border:0;cursor:pointer}
+    main{max-width:960px;margin:20px auto;padding:0 16px}
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .item{background:#fff;padding:16px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;gap:8px}
+    .thumb{height:120px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px}
+    .price{font-weight:700}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">QuickBite</div>
+    <button class="btn" id="logoutBtn">Logout</button>
+  </header>
+
+  <main>
+    <h2>Browse Menu</h2>
+    <div class="menu-grid" id="menu"></div>
+  </main>
+
+  <script>
+    const user = localStorage.getItem("qb_user");
+    if(!user) window.location.href="login.html";
+
+    const menuData = [
+      {id:1,name:"Margherita Pizza",price:299,veg:true},
+      {id:2,name:"Paneer Butter Masala",price:229,veg:true},
+      {id:3,name:"Chicken Biryani",price:349,veg:false},
+      {id:4,name:"Veg Burger",price:179,veg:true}
+    ];
+
+    const el = document.getElementById("menu");
+    menuData.forEach(it=>{
+      const div = document.createElement("div");
+      div.className="item";
+      div.innerHTML = `
+        <div class="thumb">${it.veg?"🌿":"🍗"}</div>
+        <h4>${it.name}</h4>
+        <div class="price">₹${it.price}</div>
+        <button class="btn">Add to cart</button>`;
+      el.appendChild(div);
+    });
+
+    document.getElementById("logoutBtn").onclick = ()=>{
+      localStorage.removeItem("qb_user");
+      window.location.href="login.html";
+    };
+  </script>
+</body>
+</html>
